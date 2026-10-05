@@ -20,6 +20,34 @@ export function useInterventionFormState(onSuccess: () => void, initialData?: an
   // Pour l'instant, on initialise avec un tableau vide par défaut.
   const [parts, setParts] = useState<{ part_id: string; quantity: number }[]>([]);
 
+  // Older records legitimately contain NULL for fields added after their
+  // creation. Form controls and Zod expect strings/booleans, not NULL values.
+  const normalizedInitialData = initialData ? {
+    ...initialData,
+    rit_number: initialData.rit_number ?? "",
+    physical_rit_number: initialData.physical_rit_number ?? "",
+    technician_id: initialData.technician_id ?? "",
+    description: initialData.description ?? "",
+    maintenance_type: initialData.maintenance_type ?? "Curative",
+    intervention_place: initialData.intervention_place ?? "Sur Site",
+    intervention_status: initialData.intervention_status ?? "Terminée",
+    intervention_date: initialData.intervention_date ?? new Date().toISOString().split("T")[0],
+    start_date: initialData.start_date ? String(initialData.start_date).slice(0, 16) : "",
+    end_date: initialData.end_date ? String(initialData.end_date).slice(0, 16) : "",
+    diagnosis: initialData.diagnosis ?? "",
+    work_performed: initialData.work_performed ?? "",
+    recommendations: initialData.recommendations ?? "",
+    accessories_received: initialData.accessories_received ?? "",
+    downtime_minutes: Number(initialData.downtime_minutes ?? 0),
+    parts_replaced: Boolean(initialData.parts_replaced),
+    invoice_number: initialData.invoice_number ?? "",
+    invoice_status: initialData.invoice_status ?? "Non déposée",
+    invoice_deposited_at: initialData.invoice_deposited_at ? String(initialData.invoice_deposited_at).slice(0, 16) : "",
+    total_cost: Number(initialData.total_cost ?? 0),
+    client_validation_name: initialData.client_validation_name ?? "",
+    client_validated: Boolean(initialData.client_validated),
+  } : undefined;
+
   // 2. Utiliser initialData s'il existe, sinon utiliser les valeurs vides
   const form = useForm<InterventionFormValues>({
     resolver: zodResolver(InterventionSchema),
@@ -48,10 +76,10 @@ export function useInterventionFormState(onSuccess: () => void, initialData?: an
       total_cost: 0,
       client_validation_name: "",
       client_validated: false,
-      ...initialData,
+      ...normalizedInitialData,
       // When launched from an equipment record, keep its identifier even when
       // the form has not yet been edited by the user.
-      asset_id: initialData?.asset_id || assetId || "",
+      asset_id: normalizedInitialData?.asset_id || assetId || "",
     },
   });
 
