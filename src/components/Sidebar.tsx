@@ -38,12 +38,12 @@ const SidebarContent: React.FC<{ closeSheet?: () => void }> = ({ closeSheet }) =
   const { chatCount, breakdownCount } = useSidebarCounts();
 
   const navItems = [
-    { to: "/", icon: <LayoutDashboard size={20} />, label: "Tableau de bord", roles: ['admin', 'technicien_biomedical', 'secretaire', 'gestionnaire_stock'] },
+    { to: "/", icon: <LayoutDashboard size={20} />, label: "Tableau de bord", roles: ['admin', 'technicien_biomedical', 'secretaire', 'gestionnaire_stock', 'demo'] },
     { to: "/chat", icon: <MessageSquare size={20} />, label: "Discussions", roles: ['admin', 'technicien_biomedical', 'secretaire', 'gestionnaire_stock'], badge: chatCount },
     { to: "/statistics", icon: <BarChart3 size={20} />, label: "Statistiques", roles: ['admin', 'technicien_biomedical'] },
     { to: "/reported-breakdowns", icon: <AlertTriangle size={20} />, label: "Pannes Signalées", roles: ['admin', 'technicien_biomedical', 'secretaire'], badge: breakdownCount },
-    { to: "/assets", icon: <Factory size={20} />, label: "Équipements", roles: ['admin', 'technicien_biomedical', 'secretaire', 'gestionnaire_stock'] },
-    { to: "/work-orders", icon: <ClipboardList size={20} />, label: "Ordres de Travail", roles: ['admin', 'technicien_biomedical', 'secretaire'] },
+    { to: "/assets", icon: <Factory size={20} />, label: "Équipements", roles: ['admin', 'technicien_biomedical', 'secretaire', 'gestionnaire_stock', 'demo'] },
+    { to: "/work-orders", icon: <ClipboardList size={20} />, label: "Ordres de Travail", roles: ['admin', 'technicien_biomedical', 'secretaire', 'demo'] },
     { to: "/interventions", icon: <Wrench size={20} />, label: "Interventions", roles: ['admin', 'technicien_biomedical', 'secretaire'] },
     { to: "/planning", icon: <CalendarDays size={20} />, label: "Planification", roles: ['admin', 'technicien_biomedical'] },
     { to: "/inventory", icon: <Box size={20} />, label: "Pièces Détachées", roles: ['admin', 'gestionnaire_stock'] },
@@ -53,7 +53,7 @@ const SidebarContent: React.FC<{ closeSheet?: () => void }> = ({ closeSheet }) =
     { to: "/clients", icon: <Building2 size={20} />, label: "Clients & Sites", roles: ['admin', 'secretaire'] },
     { to: "/contracts", icon: <ShieldCheck size={20} />, label: "Contrats", roles: ['admin', 'secretaire'] },
     { to: "/reports", icon: <FileText size={20} />, label: "Rapports", roles: ['admin', 'technicien_biomedical', 'secretaire'] },
-    { to: "/documentation", icon: <BookOpen size={20} />, label: "Documentation", roles: ['admin', 'technicien_biomedical', 'secretaire', 'gestionnaire_stock'] },
+    { to: "/documentation", icon: <BookOpen size={20} />, label: "Documentation", roles: ['admin', 'technicien_biomedical', 'secretaire', 'gestionnaire_stock', 'demo'] },
     { to: "/technicians", icon: <Users size={20} />, label: "Équipe", roles: ['admin'] },
     { to: "/profile", icon: <User size={20} />, label: "Mon Profil", roles: ['admin', 'technicien_biomedical', 'secretaire', 'gestionnaire_stock'] },
   ];

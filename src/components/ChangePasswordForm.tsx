@@ -20,7 +20,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { showSuccess, showError } from "@/utils/toast";
 
 const PasswordSchema = z.object({
-  password: z.string().min(6, "Le mot de passe doit contenir au moins 6 caractères."),
+  password: z.string()
+    .min(12, "Le mot de passe doit contenir au moins 12 caractères.")
+    .regex(/[a-z]/, "Ajoutez au moins une minuscule.")
+    .regex(/[A-Z]/, "Ajoutez au moins une majuscule.")
+    .regex(/\d/, "Ajoutez au moins un chiffre.")
+    .regex(/[^A-Za-z0-9]/, "Ajoutez au moins un symbole."),
   confirmPassword: z.string()
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Les mots de passe ne correspondent pas.",

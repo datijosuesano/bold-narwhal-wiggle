@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { CalendarIcon, Loader2, Building2 } from "lucide-react";
+import { CalendarIcon, Loader2, Building2, Paperclip } from "lucide-react";
 import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
 import {
@@ -55,6 +55,7 @@ const CreateContractForm: React.FC<CreateContractFormProps> = ({ onSuccess, exis
   const [isLoading, setIsLoading] = useState(false);
   const [clients, setClients] = useState<{id: string, name: string}[]>([]);
   const [isClientsLoading, setIsClientsLoading] = useState(true);
+  const [document, setDocument] = useState<File | null>(null);
   const { user } = useAuth();
 
   const form = useForm<ContractFormValues>({
@@ -87,6 +88,16 @@ const CreateContractForm: React.FC<CreateContractFormProps> = ({ onSuccess, exis
     }
 
     setIsLoading(true);
+    let document_url: string | null = null;
+    let document_name: string | null = null;
+    if (document) {
+      if (document.type !== 'application/pdf') { showError('Veuillez joindre un fichier PDF.'); setIsLoading(false); return; }
+      const path = `${user.id}/${Date.now()}-${document.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+      const { error: uploadError } = await supabase.storage.from('contract-documents').upload(path, document);
+      if (uploadError) { showError(`Impossible d'ajouter le PDF : ${uploadError.message}`); setIsLoading(false); return; }
+      document_url = supabase.storage.from('contract-documents').getPublicUrl(path).data.publicUrl;
+      document_name = document.name;
+    }
     const { error } = await supabase.from('contracts').insert({
       user_id: user.id,
       name: data.name,
@@ -96,7 +107,7 @@ const CreateContractForm: React.FC<CreateContractFormProps> = ({ onSuccess, exis
       end_date: format(data.endDate, 'yyyy-MM-dd'),
       annual_cost: data.annualCost,
       description: data.description,
-      status: 'Active'
+      status: 'Active', document_url, document_name
     });
 
     setIsLoading(false);
@@ -123,6 +134,12 @@ const CreateContractForm: React.FC<CreateContractFormProps> = ({ onSuccess, exis
             </FormItem>
           )}
         />
+
+        <div className="space-y-2">
+          <FormLabel>Contrat signé (PDF, facultatif)</FormLabel>
+          <Input type="file" accept="application/pdf" onChange={(e) => setDocument(e.target.files?.[0] || null)} className="rounded-xl" />
+          {document && <p className="text-xs text-muted-foreground flex items-center gap-1"><Paperclip className="h-3 w-3" />{document.name}</p>}
+        </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <FormField

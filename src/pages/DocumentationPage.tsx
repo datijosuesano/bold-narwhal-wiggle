@@ -31,6 +31,7 @@ import { showSuccess, showError } from '@/utils/toast';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { DOCUMENT_CATEGORIES } from "@/utils/constants";
+import { useAuth } from '@/contexts/AuthContext';
 
 interface AssetDoc {
   id: string;
@@ -49,6 +50,8 @@ interface AssetDoc {
 const ITEMS_PER_PAGE = 12;
 
 const DocumentationPage: React.FC = () => {
+  const { hasRole } = useAuth();
+  const canManageDocuments = hasRole(['admin', 'technicien_biomedical', 'gestionnaire_stock', 'secretaire']);
   const [docs, setDocs] = useState<AssetDoc[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
@@ -125,6 +128,10 @@ const DocumentationPage: React.FC = () => {
 
   // Gestion de la suppression sécurisée
   const handleDeleteRequest = (doc: AssetDoc) => {
+    if (!canManageDocuments) {
+      showError("Le compte démo est en lecture seule.");
+      return;
+    }
     setDocToDelete(doc);
     setIsDeleteAlertOpen(true);
   };
@@ -184,20 +191,22 @@ const DocumentationPage: React.FC = () => {
           </div>
         </div>
 
-        <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
-          <DialogTrigger asChild>
-            <Button className="bg-blue-600 hover:bg-blue-700 rounded-xl shadow-lg h-12 px-6 font-bold shrink-0">
-              <Plus className="mr-2 h-5 w-5" /> Ajouter Document
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="sm:max-w-lg rounded-2xl">
-            <DialogHeader>
-              <DialogTitle className="text-2xl font-black">Nouveau Document</DialogTitle>
-              <DialogDescription>Associez un fichier technique ou un lien externe à un équipement médical.</DialogDescription>
-            </DialogHeader>
-            <CreateDocumentForm onSuccess={() => { setIsAddOpen(false); fetchDocs(); }} />
-          </DialogContent>
-        </Dialog>
+        {canManageDocuments && (
+          <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
+            <DialogTrigger asChild>
+              <Button className="bg-blue-600 hover:bg-blue-700 rounded-xl shadow-lg h-12 px-6 font-bold shrink-0">
+                <Plus className="mr-2 h-5 w-5" /> Ajouter Document
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-lg rounded-2xl">
+              <DialogHeader>
+                <DialogTitle className="text-2xl font-black">Nouveau Document</DialogTitle>
+                <DialogDescription>Associez un fichier technique ou un lien externe à un équipement médical.</DialogDescription>
+              </DialogHeader>
+              <CreateDocumentForm onSuccess={() => { setIsAddOpen(false); fetchDocs(); }} />
+            </DialogContent>
+          </Dialog>
+        )}
       </div>
 
       {/* DASHBOARD STATISTIQUE */}
@@ -342,14 +351,16 @@ const DocumentationPage: React.FC = () => {
                           </a>
                         </Button>
                         
-                        <Button 
-                          variant="ghost" 
-                          size="icon" 
-                          className="h-10 w-10 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-xl shrink-0" 
-                          onClick={() => handleDeleteRequest(doc)}
-                        >
-                          <Trash2 size={16} />
-                        </Button>
+                        {canManageDocuments && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-10 w-10 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-xl shrink-0"
+                            onClick={() => handleDeleteRequest(doc)}
+                          >
+                            <Trash2 size={16} />
+                          </Button>
+                        )}
                       </div>
                     </CardContent>
                   </Card>

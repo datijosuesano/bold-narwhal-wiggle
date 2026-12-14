@@ -23,6 +23,7 @@ serve(async (req) => {
 
     const { recordId, tableName } = await req.json()
     if (!recordId || !tableName) throw new Error('Record ID and Table Name are required')
+    if (tableName !== 'asset_documents') throw new Error('Unsupported record type')
 
     // Fetch the record to get the file_url and verify ownership
     const { data: record, error: fetchError } = await supabaseAdmin
@@ -36,7 +37,7 @@ serve(async (req) => {
     // Security Check: Verify user is admin OR owns the record pointing to this file
     const { data: profile } = await supabaseAdmin.from('profiles').select('role').eq('id', user.id).single()
     
-    const isAuthorized = profile?.role === 'admin' || record.user_id === user.id
+    const isAuthorized = profile?.role !== 'demo' && (profile?.role === 'admin' || record.user_id === user.id)
 
     if (!isAuthorized) throw new Error('Unauthorized to delete this file')
 
@@ -54,6 +55,7 @@ serve(async (req) => {
     const pathParts = url.pathname.split('/')
     const bucket = pathParts[5]
     const path = pathParts.slice(6).join('/')
+    if (bucket !== 'asset-documents' || !path) throw new Error('Unsupported storage location')
 
     console.log(`[delete-storage-file] Deleting ${path} from ${bucket}`)
 

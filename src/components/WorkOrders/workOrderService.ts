@@ -51,7 +51,7 @@ export const workOrderService = {
   async getWorkOrders() {
     const { data, error } = await supabase
       .from('work_orders')
-      .select('*')
+      .select('*, assets(name, serial_number, location)')
       .order('created_at', { ascending: false });
       
     if (error) throw error;

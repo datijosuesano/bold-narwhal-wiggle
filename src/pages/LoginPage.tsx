@@ -39,11 +39,15 @@ const LoginPage: React.FC = () => {
       if (error) {
         showError(`Erreur: ${error.message}`);
       } else if (data.user) {
-        // ENREGISTREMENT DE L'HEURE DE CONNEXION
-        await supabase
+        // Recording the last login must never prevent a successful sign-in.
+        // Some older profile policies do not allow this optional update.
+        supabase
           .from('profiles')
           .update({ last_login: new Date().toISOString() })
-          .eq('id', data.user.id);
+          .eq('id', data.user.id)
+          .then(({ error: profileError }) => {
+            if (profileError) console.warn("Mise à jour dernière connexion ignorée :", profileError.message);
+          });
 
         showSuccess("Connexion réussie !");
       }

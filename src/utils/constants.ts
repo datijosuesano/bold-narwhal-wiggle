@@ -20,7 +20,7 @@ export const PRIORITES = ["Faible", "Moyenne", "Élevée", "Critique"] as const;
 export const WORK_ORDER_PRIORITY = PRIORITES;
 
 // Types de maintenance
-export const TYPES_MAINTENANCE = ["Préventive", "Corrective", "Curative", "Palliative", "Améliorative"] as const;
+export const TYPES_MAINTENANCE = ["Préventive", "Corrective", "Curative", "Palliative", "Améliorative", "Installation"] as const;
 export const MAINTENANCE_TYPES = TYPES_MAINTENANCE;
 
 /**
@@ -38,6 +38,7 @@ export const DOCUMENT_CATEGORIES = [
   "Schéma / Plan",
   "Certificat de conformité",
   "Procédure d'utilisation",
+  "Formulaire qualité",
   "Autre"
 ] as const;
 

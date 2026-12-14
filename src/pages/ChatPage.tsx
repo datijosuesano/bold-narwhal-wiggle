@@ -92,14 +92,24 @@ const ChatPage: React.FC = () => {
     }
   }, [messages]);
 
-  const handleSendMessage = async (content: string) => {
+  const handleSendMessage = async (content: string, attachment?: File) => {
     if (!user) return;
-    await supabase.from('messages').insert({
+    let attachment_url: string | null = null;
+    let attachment_name: string | null = null;
+    if (attachment) {
+      const path = `${user.id}/${Date.now()}-${attachment.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+      const { error: uploadError } = await supabase.storage.from('message-attachments').upload(path, attachment);
+      if (uploadError) throw uploadError;
+      attachment_url = supabase.storage.from('message-attachments').getPublicUrl(path).data.publicUrl;
+      attachment_name = attachment.name;
+    }
+    const { error } = await supabase.from('messages').insert({
       sender_id: user.id,
       recipient_id: selectedRecipient?.id || null,
       content,
-      is_private: !!selectedRecipient
+      is_private: !!selectedRecipient, attachment_url, attachment_name
     });
+    if (error) throw error;
   };
 
   const filteredProfiles = profiles.filter(p => 

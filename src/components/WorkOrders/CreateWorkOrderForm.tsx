@@ -200,7 +200,7 @@ const CreateWorkOrderForm: React.FC<CreateWorkOrderFormProps> = ({ onSuccess }) 
                   </FormControl>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0" align="start">
-                  <Calendar mode="single" selected={field.value} onSelect={field.onChange} locale={fr} />
+                  <Calendar mode="single" selected={field.value} onSelect={field.onChange} locale={fr} captionLayout="dropdown" fromYear={2000} toYear={2100} />
                 </PopoverContent>
               </Popover>
               <FormMessage />

@@ -19,7 +19,7 @@ export const technicianService = {
         last_name: payload.last_name,
         email: payload.email,
         telephone: payload.telephone,
-        specialite: payload.specialite,
+        specialite: payload.specialty,
         role: payload.role
       })
       .eq("id", id);

@@ -3,6 +3,7 @@ import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Paperclip } from 'lucide-react';
 
 interface ChatMessageProps {
   message: {
@@ -14,6 +15,8 @@ interface ChatMessageProps {
       first_name: string;
       last_name: string;
     } | null;
+    attachment_url?: string | null;
+    attachment_name?: string | null;
   };
   isMe: boolean;
 }
@@ -58,6 +61,11 @@ const ChatMessage: React.FC<ChatMessageProps> = ({ message, isMe }) => {
               : "bg-white border text-slate-800 rounded-tl-none"
           )}>
             <p className="text-sm leading-relaxed whitespace-pre-wrap break-words">{message.content}</p>
+            {message.attachment_url && (
+              <a href={message.attachment_url} target="_blank" rel="noreferrer" className={cn("mt-2 flex items-center gap-1 text-xs underline", isMe ? "text-blue-100" : "text-blue-700")}>
+                <Paperclip className="h-3 w-3" />{message.attachment_name || "Pièce jointe"}
+              </a>
+            )}
           </div>
           
           <span className={cn(

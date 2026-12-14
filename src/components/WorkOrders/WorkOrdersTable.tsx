@@ -6,7 +6,7 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Loader2, Edit2, Trash2, AlertCircle, Clock, Calendar } from 'lucide-react';
+import { Loader2, Edit2, Trash2, AlertCircle, Calendar, ClipboardList } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 
@@ -23,6 +23,7 @@ interface WorkOrder {
   due_date: string;
   created_at: string;
   maintenance_type: string;
+  assets?: { name: string; serial_number?: string | null; location?: string | null } | null;
 }
 
 interface WorkOrdersTableProps {
@@ -66,7 +67,29 @@ const WorkOrdersTable: React.FC<WorkOrdersTableProps> = ({ refreshTrigger, onEdi
   return (
     <div className="overflow-x-auto rounded-xl border shadow-sm bg-card">
       <Table>
-        {/* ... Ton JSX de table reste identique, utilise simplement workOrders */}
+        <TableHeader className="bg-slate-50">
+          <TableRow>
+            <TableHead>OT</TableHead><TableHead>Équipement</TableHead><TableHead>Type</TableHead>
+            <TableHead>Échéance</TableHead><TableHead>Priorité</TableHead><TableHead>Statut</TableHead><TableHead className="text-right">Actions</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {isLoading ? (
+            <TableRow><TableCell colSpan={7} className="py-12 text-center"><Loader2 className="mx-auto h-6 w-6 animate-spin text-blue-600" /></TableCell></TableRow>
+          ) : workOrders.length === 0 ? (
+            <TableRow><TableCell colSpan={7} className="py-12 text-center text-muted-foreground"><ClipboardList className="mx-auto mb-2 h-8 w-8 opacity-40" />Aucun ordre de travail.</TableCell></TableRow>
+          ) : workOrders.map((ot) => (
+            <TableRow key={ot.id} className="hover:bg-slate-50">
+              <TableCell><p className="font-semibold">{ot.title}</p><p className="max-w-56 truncate text-xs text-muted-foreground">{ot.description}</p></TableCell>
+              <TableCell className="text-sm"><p>{ot.assets?.name || 'Équipement introuvable'}</p><p className="text-xs text-muted-foreground">{ot.assets?.location || ''}</p></TableCell>
+              <TableCell><Badge variant="outline">{ot.maintenance_type}</Badge></TableCell>
+              <TableCell className="text-sm"><span className="flex items-center gap-1"><Calendar className="h-3.5 w-3.5" />{ot.due_date ? format(new Date(ot.due_date), 'dd/MM/yyyy') : '—'}</span></TableCell>
+              <TableCell><Badge className={cn('text-white', ot.priority === 'Critique' ? 'bg-red-600' : ot.priority === 'Élevée' ? 'bg-orange-500' : 'bg-blue-600')}>{ot.priority}</Badge></TableCell>
+              <TableCell><Badge variant={ot.status === 'Terminé' ? 'default' : 'secondary'} className={ot.status === 'Terminé' ? 'bg-green-600 text-white' : ''}>{ot.status}</Badge></TableCell>
+              <TableCell><div className="flex justify-end gap-1"><Button variant="ghost" size="icon" onClick={() => onEdit(ot)} aria-label="Modifier"><Edit2 className="h-4 w-4" /></Button><Button variant="ghost" size="icon" className="text-red-600" onClick={() => onDelete(ot)} aria-label="Supprimer"><Trash2 className="h-4 w-4" /></Button></div></TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
       </Table>
     </div>
   );

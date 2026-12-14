@@ -19,7 +19,8 @@ const AssetQRCode: React.FC<AssetQRCodeProps> = ({
   assetName,
   serialNumber,
 }) => {
-  const [baseUrl, setBaseUrl] = useState(window.location.origin);
+  // Localhost is inaccessible from Android; the public URL preserves the QR format.
+  const [baseUrl] = useState(() => (import.meta.env.VITE_PUBLIC_APP_URL || window.location.origin).replace(/\/$/, ""));
   const [token, setToken] = useState<string | null>(null);
   const [isActive, setIsActive] = useState<boolean>(true);
   const [loading, setLoading] = useState(true);
@@ -33,13 +34,8 @@ const AssetQRCode: React.FC<AssetQRCodeProps> = ({
     try {
       if (!assetId) throw new Error("ID de l'équipement manquant.");
 
-      // 1. Chercher un token existant
       const { data, error } = await supabase
-        .from("portal_access_tokens")
-        .select("*")
-        .eq("asset_id", assetId)
-        .order("created_at", { ascending: false })
-        .limit(1)
+        .rpc("get_or_create_portal_token", { requested_asset_id: assetId })
         .maybeSingle();
 
       if (error) {
@@ -47,35 +43,9 @@ const AssetQRCode: React.FC<AssetQRCodeProps> = ({
         throw error;
       }
 
-      if (data) {
-        setToken(data.token);
-        setIsActive(data.active);
-      } else {
-        // 2. Création d'un token (Génération sécurisée compatible HTTP local)
-        const newToken = (window.crypto && window.crypto.randomUUID) 
-          ? window.crypto.randomUUID() 
-          : Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
-
-        const { data: inserted, error: insertError } = await supabase
-          .from("portal_access_tokens")
-          .insert({
-            asset_id: assetId,
-            token: newToken,
-            active: true,
-          })
-          .select()
-          .single();
-
-        if (insertError) {
-          console.error("Erreur lors de l'INSERT du token :", insertError);
-          throw insertError;
-        }
-
-        if (inserted) {
-          setToken(inserted.token);
-          setIsActive(true);
-        }
-      }
+      if (!data) throw new Error("Token non disponible.");
+      setToken(data.token);
+      setIsActive(data.active);
     } catch (err: any) {
       console.error("Erreur critique de chargement du token QR:", err);
       showError("Impossible de configurer l'accès. Vérifiez la console (F12).");
@@ -94,10 +64,10 @@ const AssetQRCode: React.FC<AssetQRCodeProps> = ({
     const targetStatus = !isActive;
 
     try {
-      const { error } = await supabase
-        .from("portal_access_tokens")
-        .update({ active: targetStatus })
-        .eq("token", token);
+      const { error } = await supabase.rpc("set_portal_token_active", {
+        requested_asset_id: assetId,
+        requested_active: targetStatus,
+      });
 
       if (error) throw error;
 

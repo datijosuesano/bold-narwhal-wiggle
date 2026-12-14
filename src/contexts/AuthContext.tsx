@@ -74,6 +74,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       handleStateChange(event, currentSession);
     });
 
+    // Restore the persisted session explicitly. Relying only on an auth event
+    // can leave the local application on its loading screen after a refresh.
+    supabase.auth.getSession()
+      .then(({ data, error }) => {
+        if (error) throw error;
+        return handleStateChange("INITIAL_SESSION", data.session);
+      })
+      .catch((error) => {
+        console.error("AuthContext - Impossible de restaurer la session :", error);
+        if (active) setIsLoading(false);
+      });
+
     return () => {
       active = false;
       subscription.unsubscribe();

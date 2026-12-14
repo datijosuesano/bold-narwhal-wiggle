@@ -23,6 +23,8 @@ export const TechnicianSchema = z.object({
     .string()
     .optional(),
 
+  role: z.enum(['admin', 'technicien_biomedical', 'gestionnaire_stock', 'secretaire', 'demo']),
+
   is_active: z
     .boolean()
     .default(true),

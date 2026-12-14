@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
-import { differenceInDays, differenceInHours } from 'date-fns';
+import { differenceInHours, differenceInMinutes } from 'date-fns';
 import { AssetData, WorkOrderData, InterventionData } from './useStatistics';
 
 export interface KpiMetrics {
-  avgReactionTime: number; // en jours
+  avgReactionTime: number; // en heures
   mttr: number; // en heures
   mtbf: number; // en heures
   preventiveRate: number; // en %
@@ -29,22 +29,22 @@ export const useKpiCalculations = (
     // ==========================================
     // 1. TEMPS DE RÉACTION MOYEN (OT créé -> Intervention terminée)
     // ==========================================
-    let totalReactionDays = 0;
+    let totalReactionHours = 0;
     let reactionCount = 0;
 
     workOrders.forEach(ot => {
-      if (ot.closed_at) {
+      if (ot.started_at || ot.closed_at) {
         const start = new Date(ot.created_at);
-        const end = new Date(ot.closed_at);
-        const diff = differenceInDays(end, start);
-        if (diff >= 0) {
-          totalReactionDays += diff;
+        const end = new Date(ot.started_at || ot.closed_at!);
+        const diff = differenceInMinutes(end, start) / 60;
+        if (diff >= 0 && Number.isFinite(diff)) {
+          totalReactionHours += diff;
           reactionCount++;
         }
       }
     });
 
-    const avgReactionTime = reactionCount > 0 ? parseFloat((totalReactionDays / reactionCount).toFixed(1)) : 0;
+    const avgReactionTime = reactionCount > 0 ? parseFloat((totalReactionHours / reactionCount).toFixed(1)) : 0;
 
     // ==========================================
     // 2. MTTR (Mean Time To Repair)
@@ -86,12 +86,16 @@ export const useKpiCalculations = (
     );
     const failureCount = correctiveInterventions.length;
 
-    // Temps total d'arrêt (Downtime) estimé à partir du MTTR * Nombre de pannes
-    const totalDowntimeHours = failureCount * (mttr || 2); // Fallback à 2h par panne si MTTR est à 0
+    // Do not invent downtime: only completed corrective work with a measured duration counts.
+    const totalDowntimeHours = correctiveInterventions.reduce((sum, inv) => {
+      if (!inv.start_date || !inv.end_date) return sum;
+      const hours = differenceInMinutes(new Date(inv.end_date), new Date(inv.start_date)) / 60;
+      return sum + (hours > 0 && Number.isFinite(hours) ? hours : 0);
+    }, 0);
     const totalUptimeHours = Math.max(0, totalPeriodHoursAllAssets - totalDowntimeHours);
 
     // MTBF = Temps de bon fonctionnement / Nombre de pannes
-    const mtbf = failureCount > 0 ? parseFloat((totalUptimeHours / failureCount).toFixed(1)) : periodHours;
+    const mtbf = failureCount > 0 ? parseFloat((totalUptimeHours / failureCount).toFixed(1)) : 0;
 
     // Disponibilité = (Uptime / Temps total) * 100
     const availability = parseFloat(((totalUptimeHours / totalPeriodHoursAllAssets) * 100).toFixed(1));

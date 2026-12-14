@@ -158,6 +158,16 @@ const WorkOrderForm: React.FC<WorkOrderFormProps> = ({
   });
 
   useEffect(() => {
+    form.reset({
+      title: initialData?.title || "", description: initialData?.description || "",
+      maintenance_type: initialData?.maintenance_type || "Préventive", priority: initialData?.priority || "Moyenne",
+      status: initialData?.status || "Ouvert", asset_id: initialData?.asset_id || "",
+      due_date: initialData?.due_date ? new Date(initialData.due_date) : new Date(),
+      assigned_to: initialData?.assigned_to || null, scheduled_today: false, completed_today: false, completion_note: "",
+    });
+  }, [initialData, form]);
+
+  useEffect(() => {
     const fetchData = async () => {
 
       const { data: assetData } = await supabase
@@ -576,6 +586,9 @@ const WorkOrderForm: React.FC<WorkOrderFormProps> = ({
                       selected={field.value}
                       onSelect={field.onChange}
                       locale={fr}
+                      captionLayout="dropdown"
+                      fromYear={2000}
+                      toYear={2100}
                     />
 
                   </PopoverContent>

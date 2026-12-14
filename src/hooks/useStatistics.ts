@@ -17,6 +17,7 @@ export interface WorkOrderData {
   asset_id: string | null;
   priority: string;
   maintenance_type: string;
+  started_at: string | null;
   closed_at: string | null;
   time_spent_minutes: number | null;
 }
@@ -60,7 +61,7 @@ export const useStatistics = (periodDays: number) => {
       // 2. Récupérer les ordres de travail créés dans la période
       const { data: woData, error: woError } = await supabase
         .from('work_orders')
-        .select('id, created_at, status, asset_id, priority, maintenance_type, closed_at, time_spent_minutes')
+        .select('id, created_at, status, asset_id, priority, maintenance_type, started_at, closed_at, time_spent_minutes')
         .gte('created_at', thresholdDate);
 
       if (woError) throw woError;

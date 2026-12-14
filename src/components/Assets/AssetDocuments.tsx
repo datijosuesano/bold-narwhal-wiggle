@@ -25,7 +25,8 @@ interface AssetDocumentsProps {
 }
 
 const AssetDocuments: React.FC<AssetDocumentsProps> = ({ assetId }) => {
-  const { user } = useAuth();
+  const { hasRole } = useAuth();
+  const canManageDocuments = hasRole(["admin", "technicien_biomedical", "gestionnaire_stock", "secretaire"]);
   const [documents, setDocuments] = useState<AssetDocument[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   
@@ -49,6 +50,10 @@ const AssetDocuments: React.FC<AssetDocumentsProps> = ({ assetId }) => {
   useEffect(() => { fetchDocuments(); }, [assetId]);
 
   const handleDelete = async (id: string) => {
+    if (!canManageDocuments) {
+      showError("Le compte démo est en lecture seule.");
+      return;
+    }
     try {
       // Use Edge Function for secure storage deletion
       // The function will look up the path and verify ownership server-side
@@ -87,9 +92,11 @@ const AssetDocuments: React.FC<AssetDocumentsProps> = ({ assetId }) => {
                 <Button variant="ghost" size="icon" asChild className="rounded-full text-blue-600">
                   <a href={doc.file_url} target="_blank" rel="noopener noreferrer"><Download size={18} /></a>
                 </Button>
-                <Button variant="ghost" size="icon" className="rounded-full text-red-500" onClick={() => handleDelete(doc.id)}>
-                  <Trash2 size={16} />
-                </Button>
+                {canManageDocuments && (
+                  <Button variant="ghost" size="icon" className="rounded-full text-red-500" onClick={() => handleDelete(doc.id)}>
+                    <Trash2 size={16} />
+                  </Button>
+                )}
               </div>
             </div>
           ))}

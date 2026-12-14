@@ -5,6 +5,7 @@ export const ROLE_MAP: Record<string, string> = {
   technicien_biomedical: "Technicien Biomédical",
   gestionnaire_stock: "Gestionnaire de Stock",
   secretaire: "Secretaire", 
+  demo: "Compte démo lecture seule",
   client: "Client"
 };
 
