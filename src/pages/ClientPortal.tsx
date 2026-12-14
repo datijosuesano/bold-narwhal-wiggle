@@ -156,9 +156,22 @@ const ClientPortal: React.FC = () => {
 
       const file = event.target.files[0];
       const isVideo = file.type.startsWith('video/');
+      const allowedTypes = isVideo
+        ? ['video/mp4', 'video/webm', 'video/quicktime']
+        : ['image/jpeg', 'image/png', 'image/webp'];
+      if (!allowedTypes.includes(file.type)) {
+        showError("Format non pris en charge. Utilisez une image JPEG, PNG ou WebP, ou une vidéo MP4, WebM ou MOV.");
+        event.target.value = '';
+        return;
+      }
+      if (file.size > 20 * 1024 * 1024) {
+        showError("Le fichier ne doit pas dépasser 20 Mo.");
+        event.target.value = '';
+        return;
+      }
       const fileExt = file.name.split('.').pop();
       const fileName = `portal-${Date.now()}.${fileExt}`;
-      const filePath = `portal-uploads/${fileName}`;
+      const filePath = `portal-uploads/${tokenFromUrl}/${fileName}`;
 
       const { error: uploadError } = await supabase.storage
         .from("asset-documents")
@@ -176,7 +189,7 @@ const ClientPortal: React.FC = () => {
       showSuccess(isVideo ? "Vidéo chargée avec succès !" : "Photo chargée avec succès !");
     } catch (error: any) {
       console.error("Media upload error:", error);
-      showError("Impossible de charger le fichier média.");
+      showError(error?.message || "Impossible de charger le fichier média. Vérifiez votre connexion et réessayez.");
     } finally {
       setIsUploadingMedia(false);
     }
@@ -410,7 +423,7 @@ const ClientPortal: React.FC = () => {
                     <input 
                       type="file" 
                       className="hidden" 
-                      accept="image/*,video/*" 
+                      accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime"
                       onChange={handleMediaUpload} 
                       disabled={isUploadingMedia} 
                     />
