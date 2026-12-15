@@ -232,7 +232,8 @@ const ClientPortal: React.FC = () => {
       // Re-charger les données pour afficher la panne dans la liste après succès si besoin
       loadPortalData();
     } catch (err: any) {
-      showError("Erreur lors de l'envoi. Veuillez réessayer.");
+      console.error("Portal breakdown submission error:", err);
+      showError(err?.message || "Erreur lors de l'envoi. Veuillez réessayer.");
     } finally {
       setIsLoading(false);
     }
