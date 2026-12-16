@@ -13,6 +13,49 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import WorkOrderForm from '@/components/WorkOrders/WorkOrderForm';
 import { useAuth } from '@/contexts/AuthContext';
 
+const getPortalReportContent = (description: string | null) => {
+  if (!description) return { text: '', mediaUrl: null as string | null, mediaType: null as 'image' | 'video' | null };
+
+  const match = description.match(/\[Médias de la panne:\s*(https?:\/\/[^\]\s]+)\]/i);
+  if (!match) return { text: description.trim(), mediaUrl: null, mediaType: null };
+
+  try {
+    const url = new URL(match[1]);
+    const path = url.pathname.toLowerCase();
+    const isPortalMedia = url.protocol === 'https:'
+      && url.hostname.endsWith('.supabase.co')
+      && path.includes('/storage/v1/object/public/asset-documents/portal-uploads/');
+    const isImage = /\.(jpe?g|png|webp|gif)$/.test(path);
+    const isVideo = /\.(mp4|webm|mov)$/.test(path);
+
+    if (isPortalMedia && (isImage || isVideo)) {
+      return {
+        text: description.replace(match[0], '').trim(),
+        mediaUrl: url.toString(),
+        mediaType: isVideo ? 'video' as const : 'image' as const,
+      };
+    }
+  } catch {
+    // Keep an unrecognized media marker visible as ordinary report text.
+  }
+
+  return { text: description.trim(), mediaUrl: null, mediaType: null };
+};
+
+const PortalReportMedia: React.FC<{ url: string | null; type: 'image' | 'video' | null }> = ({ url, type }) => {
+  if (!url || !type) return null;
+
+  return (
+    <a href={url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-lg border bg-white">
+      {type === 'video' ? (
+        <video src={url} controls preload="metadata" className="max-h-64 w-full bg-black object-contain" />
+      ) : (
+        <img src={url} alt="Photo jointe au signalement" loading="lazy" className="max-h-64 w-full object-contain" />
+      )}
+    </a>
+  );
+};
+
 interface Asset {
   name: string;
   location: string;
@@ -116,10 +159,7 @@ const ReportedBreakdownsPage: React.FC = () => {
       ) : (
         <div className="grid gap-6 md:grid-cols-2">
           {filteredReports.map(report => {
-            const rawDescription = report.description || '';
-            const cleanDescription = rawDescription.includes(']')
-              ? rawDescription.split(']')[1]
-              : rawDescription;
+            const { text: cleanDescription, mediaUrl, mediaType } = getPortalReportContent(report.description);
 
             return (
               <Card key={report.id} className={cn(
@@ -146,6 +186,7 @@ const ReportedBreakdownsPage: React.FC = () => {
                 <CardContent className="space-y-4">
                   <div className="p-4 bg-slate-50 rounded-xl border border-slate-100 shadow-inner">
                     <p className="text-sm italic text-slate-700 leading-relaxed">"{cleanDescription}"</p>
+                    <PortalReportMedia url={mediaUrl} type={mediaType} />
                     <div className="flex items-center justify-between pt-3 border-t border-slate-200 text-[10px] font-black uppercase text-slate-500">
                       <div className="flex items-center bg-blue-50 text-blue-700 px-2 py-1 rounded-lg">
                         <User size={12} className="mr-1.5" /> {report.reporter_name || 'Anonyme'}
@@ -212,7 +253,10 @@ const ReportedBreakdownsPage: React.FC = () => {
       <Dialog open={isInfoOpen} onOpenChange={setIsInfoOpen}>
         <DialogContent className="sm:max-w-lg rounded-2xl">
           <DialogHeader><DialogTitle>Informations de la panne</DialogTitle><DialogDescription>Consultation uniquement - le flux est terminé.</DialogDescription></DialogHeader>
-          {selectedReport && <div className="space-y-4 text-sm"><div><p className="text-xs font-bold uppercase text-slate-400">Équipement</p><p className="font-semibold">{selectedReport.assets?.name || 'Équipement inconnu'}</p></div><div><p className="text-xs font-bold uppercase text-slate-400">Signalé par</p><p>{selectedReport.reporter_name || 'Anonyme'} le {format(new Date(selectedReport.created_at), 'dd/MM/yyyy HH:mm', { locale: fr })}</p></div><div><p className="text-xs font-bold uppercase text-slate-400">Description</p><p className="whitespace-pre-wrap rounded-xl bg-slate-50 p-3">{selectedReport.description || 'Aucune description'}</p></div><Badge className="bg-green-600 text-white">{selectedReport.status}</Badge></div>}
+          {selectedReport && (() => {
+            const content = getPortalReportContent(selectedReport.description);
+            return <div className="space-y-4 text-sm"><div><p className="text-xs font-bold uppercase text-slate-400">Équipement</p><p className="font-semibold">{selectedReport.assets?.name || 'Équipement inconnu'}</p></div><div><p className="text-xs font-bold uppercase text-slate-400">Signalé par</p><p>{selectedReport.reporter_name || 'Anonyme'} le {format(new Date(selectedReport.created_at), 'dd/MM/yyyy HH:mm', { locale: fr })}</p></div><div><p className="text-xs font-bold uppercase text-slate-400">Description</p><p className="whitespace-pre-wrap rounded-xl bg-slate-50 p-3">{content.text || 'Aucune description'}</p><div className="mt-3"><PortalReportMedia url={content.mediaUrl} type={content.mediaType} /></div></div><Badge className="bg-green-600 text-white">{selectedReport.status}</Badge></div>;
+          })()}
         </DialogContent>
       </Dialog>
     </div>

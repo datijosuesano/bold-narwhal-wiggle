@@ -2,6 +2,7 @@ import React from "react";
 import { Outlet } from "react-router-dom";
 import Sidebar from "./Sidebar";
 import { Phone, Heart } from "lucide-react";
+import NotificationBell from "./NotificationBell";
 
 const MainLayout: React.FC = () => {
   return (
@@ -10,7 +11,10 @@ const MainLayout: React.FC = () => {
       <Sidebar />
 
       {/* Zone de contenu principal */}
-      <main className="flex-1 overflow-y-auto p-4 md:p-8 pt-20 md:pt-8 custom-scrollbar flex flex-col justify-between">
+      <main className="relative flex-1 overflow-y-auto p-4 md:p-8 pt-20 md:pt-8 custom-scrollbar flex flex-col justify-between">
+        <div className="absolute right-4 top-3 z-20 md:right-8 md:top-4">
+          <NotificationBell />
+        </div>
         <div className="max-w-7xl mx-auto w-full animate-in fade-in duration-500 flex-1">
           <Outlet />
         </div>

@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1040" viewBox="0 0 1800 1040" role="img" aria-labelledby="title desc">
+  <title id="title">Architecture de la GMAO BioPulse</title>
+  <desc id="desc">Diagramme des composants Front, Backend, Automatisations et Services externes, avec les flux du signalement par QR code et des notifications internes.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0 0L10 5L0 10z" fill="#526579"/></marker>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0f172a" flood-opacity=".08"/></filter>
+    <style>
+      text{font-family:Inter,Segoe UI,Arial,sans-serif;fill:#172b4d}
+      .title{font-size:30px;font-weight:750}.subtitle{font-size:14px;fill:#64748b}
+      .group-title{font-size:17px;font-weight:700}.node-title{font-size:15px;font-weight:700}.node-sub{font-size:12px;fill:#536579}
+      .edge{fill:none;stroke:#526579;stroke-width:2.2;marker-end:url(#arrow)}
+      .edge-blue{fill:none;stroke:#2563eb;stroke-width:2.5;marker-end:url(#arrowBlue)}
+      .edge-dash{fill:none;stroke:#94a3b8;stroke-width:2;stroke-dasharray:7 6;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect width="1800" height="1040" fill="#f5f8fc"/>
+  <text x="42" y="55" class="title">BioPulse · Architecture GMAO</text>
+  <text x="43" y="82" class="subtitle">Flux confirmé : signalement QR, stockage du média, ordre de travail et notification interne</text>
+
+  <!-- Zones -->
+  <rect x="30" y="120" width="330" height="790" rx="18" fill="#eef4fa" stroke="#c7d7e8"/>
+  <rect x="380" y="120" width="390" height="790" rx="18" fill="#eef7ff" stroke="#b8d9f5"/>
+  <rect x="790" y="120" width="580" height="790" rx="18" fill="#f0f8f6" stroke="#b9ddd4"/>
+  <rect x="1390" y="120" width="380" height="790" rx="18" fill="#fff7ed" stroke="#f3d1a8"/>
+  <text x="54" y="157" class="group-title" fill="#38536d">Services Externes</text>
+  <text x="404" y="157" class="group-title" fill="#1d5b91">Front</text>
+  <text x="814" y="157" class="group-title" fill="#246658">Backend</text>
+  <text x="1414" y="157" class="group-title" fill="#9a571b">Automatisations</text>
+
+  <!-- Connectors behind nodes -->
+  <path class="edge" d="M195 303 L195 390"/>
+  <path class="edge-blue" d="M325 438 C375 438 380 236 430 236"/>
+  <path class="edge-blue" d="M325 438 C382 438 374 474 430 474"/>
+  <path class="edge-blue" d="M725 236 L835 236"/>
+  <path class="edge" d="M725 236 C790 236 780 712 835 712"/>
+  <path class="edge" d="M725 474 C780 474 784 432 835 432"/>
+  <path class="edge" d="M725 474 C875 520 960 465 1100 420"/>
+  <path class="edge" d="M725 474 C770 555 785 712 835 712"/>
+  <path class="edge-blue" d="M1065 236 C1090 236 1080 350 1100 350"/>
+  <path class="edge" d="M1320 405 C1370 405 1380 347 1435 347"/>
+  <path class="edge" d="M1605 397 L1605 480"/>
+  <path class="edge" d="M1435 535 C1380 535 1370 467 1320 467"/>
+  <path class="edge" d="M1320 405 C1365 520 1365 735 1320 747"/>
+  <path class="edge" d="M1100 747 C1010 845 820 820 725 747"/>
+
+  <!-- External nodes -->
+  <g filter="url(#shadow)">
+    <rect x="65" y="205" width="260" height="98" rx="13" fill="#fff" stroke="#a9bfd2"/>
+    <circle cx="91" cy="235" r="10" fill="#dbeafe"/><text x="112" y="239" class="node-title">Téléphone client</text>
+    <text x="87" y="266" class="node-sub">Scan du QR de l’équipement</text>
+    <text x="87" y="284" class="node-sub">Envoi du signalement et média</text>
+
+    <rect x="65" y="390" width="260" height="98" rx="13" fill="#fff" stroke="#a9bfd2"/>
+    <circle cx="91" cy="420" r="10" fill="#dbeafe"/><text x="112" y="424" class="node-title">Vercel · HTTPS</text>
+    <text x="87" y="451" class="node-sub">Héberge l’application React</text>
+    <text x="87" y="469" class="node-sub">Route /portal?token=…</text>
+  </g>
+
+  <!-- Front nodes -->
+  <g filter="url(#shadow)">
+    <rect x="430" y="190" width="295" height="94" rx="13" fill="#fff" stroke="#8fc2e8"/>
+    <rect x="430" y="190" width="5" height="94" rx="2" fill="#1683c4"/>
+    <text x="451" y="222" class="node-title">Portail client QR</text>
+    <text x="451" y="247" class="node-sub">Valide le jeton via RPC</text>
+    <text x="451" y="265" class="node-sub">Formulaire de panne · photo/vidéo</text>
+
+    <rect x="430" y="428" width="295" height="94" rx="13" fill="#fff" stroke="#8fc2e8"/>
+    <rect x="430" y="428" width="5" height="94" rx="2" fill="#1683c4"/>
+    <text x="451" y="460" class="node-title">Application GMAO</text>
+    <text x="451" y="485" class="node-sub">Connexion, suivi des OT, flux pannes</text>
+    <text x="451" y="503" class="node-sub">Aperçu du média du portail</text>
+
+    <rect x="430" y="700" width="295" height="94" rx="13" fill="#fff" stroke="#8fc2e8"/>
+    <rect x="430" y="700" width="5" height="94" rx="2" fill="#1683c4"/>
+    <text x="451" y="732" class="node-title">Cloche de notifications</text>
+    <text x="451" y="757" class="node-sub">Liste et compteur non lus</text>
+    <text x="451" y="775" class="node-sub">Visible dans l’application connectée</text>
+  </g>
+
+  <!-- Backend nodes -->
+  <g filter="url(#shadow)">
+    <rect x="835" y="190" width="230" height="94" rx="13" fill="#fff" stroke="#91c9b8"/>
+    <rect x="835" y="190" width="5" height="94" rx="2" fill="#14836b"/>
+    <text x="856" y="222" class="node-title">RPC du portail</text>
+    <text x="856" y="247" class="node-sub">get_portal_data</text>
+    <text x="856" y="265" class="node-sub">report_portal_breakdown</text>
+
+    <rect x="835" y="390" width="230" height="84" rx="13" fill="#fff" stroke="#91c9b8"/>
+    <rect x="835" y="390" width="5" height="84" rx="2" fill="#14836b"/>
+    <text x="856" y="422" class="node-title">Supabase Auth</text>
+    <text x="856" y="448" class="node-sub">Sessions GMAO</text>
+
+    <rect x="1100" y="320" width="220" height="170" rx="13" fill="#fff" stroke="#91c9b8"/>
+    <rect x="1100" y="320" width="5" height="170" rx="2" fill="#14836b"/>
+    <text x="1121" y="352" class="node-title">PostgreSQL</text>
+    <text x="1121" y="380" class="node-sub">assets · portal_access_tokens</text>
+    <text x="1121" y="402" class="node-sub">work_orders · notifications</text>
+    <text x="1121" y="440" class="node-sub">RLS + RPC SECURITY DEFINER</text>
+    <text x="1121" y="462" class="node-sub">Supabase</text>
+
+    <rect x="835" y="700" width="230" height="94" rx="13" fill="#fff" stroke="#91c9b8"/>
+    <rect x="835" y="700" width="5" height="94" rx="2" fill="#14836b"/>
+    <text x="856" y="732" class="node-title">Supabase Storage</text>
+    <text x="856" y="757" class="node-sub">asset-documents</text>
+    <text x="856" y="775" class="node-sub">portal-uploads/{jeton}/…</text>
+
+    <rect x="1100" y="700" width="220" height="94" rx="13" fill="#fff" stroke="#91c9b8"/>
+    <rect x="1100" y="700" width="5" height="94" rx="2" fill="#14836b"/>
+    <text x="1121" y="732" class="node-title">Supabase Realtime</text>
+    <text x="1121" y="757" class="node-sub">Écoute les changements</text>
+    <text x="1121" y="775" class="node-sub">de notifications</text>
+  </g>
+
+  <!-- Automation nodes -->
+  <g filter="url(#shadow)">
+    <rect x="1435" y="300" width="340" height="97" rx="13" fill="#fff" stroke="#edbd80"/>
+    <rect x="1435" y="300" width="5" height="97" rx="2" fill="#d97706"/>
+    <text x="1456" y="333" class="node-title">Trigger après insertion OT</text>
+    <text x="1456" y="359" class="node-sub">Filtre : panne signalée via portail</text>
+    <text x="1456" y="378" class="node-sub">Déclenché par work_orders</text>
+
+    <rect x="1435" y="480" width="340" height="110" rx="13" fill="#fff" stroke="#edbd80"/>
+    <rect x="1435" y="480" width="5" height="110" rx="2" fill="#d97706"/>
+    <text x="1456" y="513" class="node-title">Créer notification interne</text>
+    <text x="1456" y="539" class="node-sub">Propriétaire de l’équipement, admin</text>
+    <text x="1456" y="558" class="node-sub">et technicien biomédical</text>
+    <text x="1456" y="577" class="node-sub">Type breakdown · lien vers le flux</text>
+  </g>
+
+  <!-- Relationship labels -->
+  <rect x="876" y="295" width="128" height="23" rx="11" fill="#f0f8f6"/><text x="888" y="311" font-size="11" fill="#246658">lecture / écriture</text>
+  <rect x="1356" y="276" width="70" height="22" rx="10" fill="#fff7ed"/><text x="1364" y="291" font-size="10" fill="#9a571b">INSERT OT</text>
+  <rect x="986" y="816" width="120" height="22" rx="10" fill="#f5f8fc"/><text x="996" y="831" font-size="10" fill="#536579">flux temps réel</text>
+
+  <!-- Notes -->
+  <rect x="30" y="930" width="1740" height="77" rx="14" fill="#fff" stroke="#d8e1eb"/>
+  <circle cx="58" cy="968" r="8" fill="#d97706"/>
+  <text x="78" y="963" font-size="13" font-weight="700">À confirmer en production :</text>
+  <text x="78" y="985" font-size="12" fill="#536579">migration du trigger notifications appliquée dans Supabase. Les notifications push / e-mail ne sont pas configurées ; le diagramme montre uniquement la cloche interne et Realtime.</text>
+</svg>

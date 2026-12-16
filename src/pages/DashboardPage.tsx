@@ -5,7 +5,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";
 import { startOfMonth } from "date-fns";
-import NotificationBell from "@/components/NotificationBell";
 import {
   BarChart,
   Bar,
@@ -177,7 +176,6 @@ const DashboardPage: React.FC = () => {
             Performance du service technique
           </p>
         </div>
-        <NotificationBell />
       </div>
 
       {/* KPI */}
